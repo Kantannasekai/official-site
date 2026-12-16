@@ -10,3 +10,5 @@
 ## Cloudflare Workers Builds の初回設定
 
 Cloudflare の `official-site` プロジェクトで **Settings > Build > Build command** を `npm run build` に設定してください。この設定はリポジトリ内では管理されないため、Cloudflare ダッシュボードで一度設定する必要があります。
+
+`wrangler.jsonc` はサイトの静的ファイルをリポジトリのルートから配信し、Cloudflare Workers Builds のプレビューに必要な設定を定義します。
