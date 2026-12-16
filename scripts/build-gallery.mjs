@@ -29,7 +29,7 @@ const imageNames = (await readdir(worksDirectory, { withFileTypes: true }))
 
 const figures = imageNames
   .map((imageName) => {
-    const alt = escapeHtml(basename(imageName, extname(imageName)));
+    const alt = escapeHtml(basename(imageName, extname(imageName)).replace(/^\d+_/, ""));
     const src = `works/${encodePathSegment(imageName)}`;
     return `<figure><img src="${src}" alt="${alt}" loading="lazy"></figure>`;
   })
