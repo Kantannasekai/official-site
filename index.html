@@ -31,10 +31,17 @@ p{margin:0}
 .gallery-filter:hover,.gallery-filter[aria-pressed="true"]{background:#2F4BD0;border-color:#2F4BD0;color:#fff}
 .gallery-filter:focus-visible{outline:3px solid #2F4BD0;outline-offset:3px}
 figure{margin:0;text-align:center}
+.gallery-image{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.gallery-image:focus-visible{outline:3px solid #2F4BD0;outline-offset:4px}
 img{display:block;width:100%;height:auto}
 figcaption{font-size:20px;font-weight:900}
 .info{margin-top:56px}
 .info section{border-top:2px solid #111;padding-top:24px}
+.artwork-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:20px;padding:48px 24px 24px;box-shadow:0 12px 40px #0003}
+.artwork-dialog::backdrop{background:#0009}
+.artwork-dialog__close{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:#eee;cursor:pointer;font:inherit;font-size:24px;line-height:1}
+.artwork-dialog__image{width:auto;max-width:100%;max-height:60vh;margin:0 auto 16px;object-fit:contain}
+.artwork-dialog__description{white-space:pre-wrap}
 .scroll-progress{position:fixed;top:50%;right:10px;z-index:10;width:46px;height:min(38vh,300px);transform:translateY(-50%);pointer-events:none}
 .scroll-progress::before{position:absolute;top:30px;bottom:30px;left:50%;width:3px;border-radius:999px;background:rgba(47,75,208,.25);content:""}
 .scroll-progress-marker{position:absolute;top:0;left:50%;width:42px;height:60px;object-fit:contain;transform:translateX(-50%)}
@@ -53,9 +60,9 @@ figcaption{font-size:20px;font-weight:900}
 </div>
 <div class="grid" id="gallery">
 <!-- GALLERY_ITEMS_START -->
-<figure data-year="unclassified"><img src="works/01_%E3%81%A8%E3%81%91%E3%82%8B%E3%82%93.png" alt="とけるん" loading="lazy"></figure>
-<figure data-year="unclassified"><img src="works/04_konnyaku.png" alt="konnyaku" loading="lazy"></figure>
-<figure data-year="unclassified"><img src="works/05_manma.png" alt="manma" loading="lazy"></figure>
+<figure data-year="unclassified"><button class="gallery-image" type="button" data-title="とけるん" data-description="" aria-label="とけるんの作品情報を表示"><img src="works/01_%E3%81%A8%E3%81%91%E3%82%8B%E3%82%93.png" alt="とけるん" loading="lazy"></button></figure>
+<figure data-year="unclassified"><button class="gallery-image" type="button" data-title="konnyaku" data-description="" aria-label="konnyakuの作品情報を表示"><img src="works/04_konnyaku.png" alt="konnyaku" loading="lazy"></button></figure>
+<figure data-year="unclassified"><button class="gallery-image" type="button" data-title="manma" data-description="" aria-label="manmaの作品情報を表示"><img src="works/05_manma.png" alt="manma" loading="lazy"></button></figure>
 <!-- GALLERY_ITEMS_END -->
 </div>
 <div class="grid info">
@@ -64,12 +71,22 @@ figcaption{font-size:20px;font-weight:900}
 <section><h2>活動紹介</h2><p>かんたんな絵を描いています。</p><p class="links"><a class="social-link" href="https://pixiv.me/kantannasekai" aria-label="pixiv"><svg class="social-logo" viewBox="0 0 24 24" aria-hidden="true" fill="#0096fa"><path d="M4.94 0A4.953 4.953 0 0 0 0 4.94v14.12A4.953 4.953 0 0 0 4.94 24h14.12A4.953 4.953 0 0 0 24 19.06c-.014 1.355 0-14.12 0-14.12A4.953 4.953 0 0 0 19.06 0Zm1.783 5.465h.904a.37.37 0 0 1 .31.17l.752 1.17a6.172 6.172 0 0 1 10.01 4.834 6.172 6.172 0 0 1-9.394 5.265v2.016a.37.37 0 0 1-.37.367H6.724a.37.37 0 0 1-.37-.367V5.834a.37.37 0 0 1 .37-.37m5.804 2.951a3.222 3.222 0 1 0-.002 6.443 3.222 3.222 0 0 0 .002-6.443"/></svg></a><a class="social-link" href="https://www.instagram.com/kantannasekai/" aria-label="Instagram"><svg class="social-logo" viewBox="0 0 24 24" aria-hidden="true" fill="#E4405F"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></p></section>
 </div>
 </main>
+<dialog class="artwork-dialog" aria-labelledby="artwork-dialog-title">
+  <button class="artwork-dialog__close" type="button" aria-label="閉じる">×</button>
+  <img class="artwork-dialog__image" alt="">
+  <h2 id="artwork-dialog-title"></h2>
+  <p class="artwork-dialog__description" hidden></p>
+</dialog>
 <div class="scroll-progress" aria-hidden="true">
   <img class="scroll-progress-marker" src="scroll-marker.png" alt="" width="1260" height="1800">
 </div>
 <script>
 const galleryFilters = [...document.querySelectorAll("[data-gallery-filter]")];
 const galleryItems = [...document.querySelectorAll("#gallery [data-year]")];
+const artworkDialog = document.querySelector(".artwork-dialog");
+const artworkDialogImage = artworkDialog.querySelector(".artwork-dialog__image");
+const artworkDialogTitle = artworkDialog.querySelector("#artwork-dialog-title");
+const artworkDialogDescription = artworkDialog.querySelector(".artwork-dialog__description");
 const scrollProgress = document.querySelector(".scroll-progress");
 const scrollProgressMarker = document.querySelector(".scroll-progress-marker");
 
@@ -86,6 +103,28 @@ for (const filter of galleryFilters) {
     }
   });
 }
+
+for (const button of document.querySelectorAll(".gallery-image")) {
+  button.addEventListener("click", () => {
+    const image = button.querySelector("img");
+    artworkDialogImage.src = image.currentSrc || image.src;
+    artworkDialogImage.alt = image.alt;
+    artworkDialogTitle.textContent = button.dataset.title;
+    artworkDialogDescription.textContent = button.dataset.description;
+    artworkDialogDescription.hidden = !button.dataset.description;
+    artworkDialog.showModal();
+  });
+}
+
+artworkDialog.querySelector(".artwork-dialog__close").addEventListener("click", () => {
+  artworkDialog.close();
+});
+artworkDialog.addEventListener("click", (event) => {
+  if (event.target === artworkDialog) {
+    artworkDialog.close();
+  }
+});
+
 function updateScrollProgress() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
   const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
