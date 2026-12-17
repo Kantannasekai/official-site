@@ -86,7 +86,6 @@ for (const filter of galleryFilters) {
     }
   });
 }
-
 function updateScrollProgress() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
   const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
