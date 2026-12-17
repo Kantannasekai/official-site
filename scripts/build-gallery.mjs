@@ -31,6 +31,40 @@ function imageNamesFrom(entries) {
     .sort((left, right) => left.localeCompare(right, "ja"));
 }
 
+async function readArtworkMetadata(directory, imageName) {
+  const metadataPath = join(directory, `${basename(imageName, extname(imageName))}.json`);
+  let contents;
+
+  try {
+    contents = await readFile(metadataPath, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return {};
+    }
+
+    throw error;
+  }
+
+  let metadata;
+  try {
+    metadata = JSON.parse(contents);
+  } catch (error) {
+    throw new Error(`Invalid JSON in ${metadataPath}: ${error.message}`);
+  }
+
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    throw new Error(`Expected an object in ${metadataPath}.`);
+  }
+
+  for (const field of ["title", "description"]) {
+    if (metadata[field] !== undefined && typeof metadata[field] !== "string") {
+      throw new Error(`Expected "${field}" to be a string in ${metadataPath}.`);
+    }
+  }
+
+  return metadata;
+}
+
 const rootEntries = await readdir(worksDirectory, { withFileTypes: true });
 const unclassifiedImageNames = imageNamesFrom(rootEntries);
 const yearDirectories = rootEntries
@@ -63,16 +97,24 @@ const filters = [
     : []),
 ].join("\n");
 
-const figures = groups
-  .flatMap(({ year, imageNames }) =>
-    imageNames.map((imageName) => {
-      const alt = escapeHtml(basename(imageName, extname(imageName)).replace(/^\d+_/, ""));
-      const relativePath = year === "unclassified" ? imageName : `${year}/${imageName}`;
-      const src = `works/${relativePath.split("/").map(encodePathSegment).join("/")}`;
-      return `<figure data-year="${year}"><img src="${src}" alt="${alt}" loading="lazy"></figure>`;
-    }),
-  )
-  .join("\n");
+const figures = [];
+for (const { year, imageNames } of groups) {
+  const directory = year === "unclassified" ? worksDirectory : join(worksDirectory, year);
+
+  for (const imageName of imageNames) {
+    const metadata = await readArtworkMetadata(directory, imageName);
+    const defaultTitle = basename(imageName, extname(imageName)).replace(/^\d+_/, "");
+    const title = (metadata.title ?? defaultTitle).trim().replace(/\s+/g, " ") || defaultTitle;
+    const description = (metadata.description ?? "").trim();
+    const relativePath = year === "unclassified" ? imageName : `${year}/${imageName}`;
+    const src = `works/${relativePath.split("/").map(encodePathSegment).join("/")}`;
+    const escapedTitle = escapeHtml(title);
+    const escapedDescription = escapeHtml(description).replace(/\r\n?|\n/g, "&#10;");
+    figures.push(
+      `<figure data-year="${year}"><button class="gallery-image" type="button" data-title="${escapedTitle}" data-description="${escapedDescription}" aria-label="${escapedTitle}の作品情報を表示"><img src="${src}" alt="${escapedTitle}" loading="lazy"></button></figure>`,
+    );
+  }
+}
 
 const html = await readFile(indexPath, "utf8");
 function replaceMarkedContent(source, start, end, replacement) {
@@ -93,7 +135,7 @@ function replaceMarkedContent(source, start, end, replacement) {
 }
 
 const withFilters = replaceMarkedContent(html, filtersStartMarker, filtersEndMarker, filters);
-const updatedHtml = replaceMarkedContent(withFilters, startMarker, endMarker, figures);
+const updatedHtml = replaceMarkedContent(withFilters, startMarker, endMarker, figures.join("\n"));
 const imageCount = groups.reduce((total, group) => total + group.imageNames.length, 0);
 
 await writeFile(indexPath, updatedHtml, "utf8");
